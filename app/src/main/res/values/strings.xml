@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">My Application10</string>
+<!--    <string name="msg_token_fmt">Hola mundo</string>-->
 </resources>

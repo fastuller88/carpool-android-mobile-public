@@ -49,7 +49,10 @@ import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.firebase.messaging.FirebaseMessaging;
 import com.vayallevando.R;
 
 import java.io.File;
@@ -68,6 +71,7 @@ public class MainActivity extends AppCompatActivity {
     private int webViewPreviousState;
     private final int PAGE_STARTED = 0x1;
     private final int PAGE_REDIRECTED = 0x2;
+    private String token = "initial";
 
     private static final int INPUT_FILE_REQUEST_CODE = 1;
     private static final int FILECHOOSER_RESULTCODE = 1;
@@ -91,6 +95,7 @@ public class MainActivity extends AppCompatActivity {
         //super.onCreate(savedInstanceState);
         //setContentView(R.layout.activity_main);
         webView = (WebView)findViewById(R.id.webview);
+        webView.clearCache(true);
 
         if (Build.VERSION.SDK_INT >= 23) {
             // Marshmallow+ Permission APIs
@@ -118,20 +123,48 @@ public class MainActivity extends AppCompatActivity {
         webView.getSettings().setGeolocationEnabled(true);
         webView.setWebChromeClient(new GeoWebChromeClient());
 
-        webView.getSettings().setAppCacheEnabled(true);
+//        webView.getSettings().setAppCacheEnabled(true); necesario
         webView.getSettings().setDatabaseEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
 
         webView.getSettings().setGeolocationDatabasePath(getFilesDir().getPath());
 
+        FirebaseMessaging.getInstance().setAutoInitEnabled(true);
 
-        webView.postDelayed(new Runnable() {
+        FirebaseMessaging.getInstance().getToken()
+                .addOnCompleteListener(new OnCompleteListener<String>() {
+                    @Override
+                    public void onComplete(@NonNull Task<String> task) {
+                        if (!task.isSuccessful()) {
+                            Log.w(TAG, "Fetching FCM registration token failed", task.getException());
+                            return;
+                        }
 
-            @Override
-            public void run() {
-                webView.loadUrl("https://vayallevando.com/");
-            }
-        }, 1000);
+                        // Get new FCM registration token
+                         token = task.getResult();
+
+                        // Log and toast
+//                        String msg = getString(R.string.msg_token_fmt, token);
+                        Log.d(TAG, token);
+                        Log.d(TAG, "Token firebase");
+                        Toast.makeText(MainActivity.this, token, Toast.LENGTH_SHORT).show();
+//                        System.out.println(token);
+
+                        webView.postDelayed(new Runnable() {
+                            @Override
+                            public void run() {
+                                String url = "https://kombicar.com?registratioToken="+token;
+//                                String url = "http://10.0.2.2?registratioToken="+token;
+                                Log.d(TAG, url);
+
+                                webView.loadUrl(url);
+                            }
+                        }, 1000);
+                    }
+                });
+
+
+
 
 
     }
@@ -400,9 +433,9 @@ public class MainActivity extends AppCompatActivity {
         ConnectivityManager cm = (ConnectivityManager)
                 this.getSystemService(Context.CONNECTIVITY_SERVICE);
 
-        if (null != cm) {
-            NetworkInfo info = cm.getActiveNetworkInfo();
-            return (info != null && info.isConnected());
+        if (null != cm) {//neceario
+//            NetworkInfo info = cm.getActiveNetworkInfo();
+//            return (info != null && info.isConnected());
         }
 
         return false;
