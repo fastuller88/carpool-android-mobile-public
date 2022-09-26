@@ -319,9 +319,22 @@ public class MainActivity extends AppCompatActivity {
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, String url) {
             // When user clicks a hyperlink, load in the existing WebView
-            view.loadUrl(url);
+            Map<String, String> extraHeaders = new HashMap<String, String>();
+            extraHeaders.put("Referer", "https://pay.payphonetodoesposible.com/api/button/Prepare");
+
+            view.loadUrl(url, extraHeaders);
             return true;
         }
+
+
+        @TargetApi(Build.VERSION_CODES.N)
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            final String url = request.getUrl().toString();
+            return this.shouldOverrideUrlLoading(view, url);
+        }
+
+
 
         Dialog loadingDialog = new Dialog(webView.getContext());
 
