@@ -42,17 +42,6 @@
         android:roundIcon="@mipmap/ic_launcher_kombi_round"
         android:supportsRtl="true"
         android:theme="@style/AppTheme.Main" >
-        <!-- <activity -->
-        <!-- android:name=".SplashActivity" -->
-        <!-- android:exported="true" -->
-        <!-- android:noHistory="true" -->
-        <!-- android:theme="@style/AppTheme.SplashTheme" -->
-        <!-- > -->
-        <!-- <intent-filter> -->
-        <!-- <action android:name="android.intent.action.MAIN" /> -->
-        <!-- <category android:name="android.intent.category.LAUNCHER" /> -->
-        <!-- </intent-filter> -->
-        <!-- </activity> -->
         <activity
             android:name=".MainActivity"
             android:configChanges="fontScale|navigation|keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize"
@@ -61,7 +50,7 @@
             android:theme="@style/AppTheme.Main">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
+<!--                <category android:name="android.intent.category.LAUNCHER" />-->
             </intent-filter>
             <intent-filter>
                 <action android:name="REDIRECT_NOTIFICATION" />
