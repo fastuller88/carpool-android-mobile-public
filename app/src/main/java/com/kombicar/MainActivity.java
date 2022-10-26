@@ -83,7 +83,7 @@ public class MainActivity extends AppCompatActivity {
         //setTheme(R.style.AppTheme);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-//
+        Intent i = getIntent();
 //        Intent intent = new Intent("com.kombicar");
 //        intent.addCategory(Intent.CATEGORY_DEFAULT);
 //        intent.addCategory(Intent.CATEGORY_BROWSABLE);
@@ -92,20 +92,11 @@ public class MainActivity extends AppCompatActivity {
 //        intent.putExtras(bundle);
 //        Log.d("Param-->", intent.toUri(Intent.URI_INTENT_SCHEME));
 
-        Intent i = getIntent();
+
 
 //        String urlFromWeb = i.getData().getQueryParameter("msg_from_browser");
 //        Log.d("Param--> from web",urlFromWeb);
-
-
 //        final Intent intent = getIntent();
-        final Uri uri = i.getData();
-        if (uri != null) {
-                String urlFromWeb = uri.getQueryParameter("msg_from_browser");
-                Log.d("Param--> from web",urlFromWeb);
-        }
-
-
 
         Bundle extras = i.getExtras();
         if (extras != null) {
@@ -154,6 +145,7 @@ public class MainActivity extends AppCompatActivity {
         // Below required for geolocation
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setGeolocationEnabled(true);
+//        webView.setLayerType(View.LAYER_TYPE_NONE, null);
 
         webView.setWebChromeClient(new GeoWebChromeClient());
 
@@ -161,6 +153,7 @@ public class MainActivity extends AppCompatActivity {
 //        webView.settings.cacheMode = WebSettings.LOAD_NO_CACHE;
         webView.getSettings().setDatabaseEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
+//        webView.getSettings().setPluginState(WebSettings.PluginState.ON);
 
         webView.getSettings().setUserAgentString(this.webView.getSettings().getUserAgentString() +
                 " " + getString(R.string.user_agent_suffix));
@@ -186,9 +179,9 @@ public class MainActivity extends AppCompatActivity {
 //                        Toast.makeText(MainActivity.this, token, Toast.LENGTH_SHORT).show();
 //                        System.out.println(token);
 
-                        webView.postDelayed(new Runnable() {
-                            @Override
-                            public void run() {
+//                        webView.postDelayed(new Runnable() {
+//                            @Override
+//                            public void run() {
                                 Bundle extras = getIntent().getExtras();
                                 Boolean isExtras = extras != null;
 
@@ -197,19 +190,22 @@ public class MainActivity extends AppCompatActivity {
                                     Log.d(TAG, url);
                                     webView.loadUrl(url);
                                 }else {
-                                    extras.getString("body");
-                                    String urlRedirect = extras.getString("url") + "?registrationToken="+token;
-//                                    String urlRedirect = "https://www.kombicar.com/nobody/admin/messages/list?registratioToken="+token;
-                                  Log.d("Param URL-->", urlRedirect);
-                                  webView.loadUrl(urlRedirect);
+                                    String urlRedirect = "https://www.kombicar.com?registrationToken="+token;
+                                    String messageFromBrowser = extras.getString("msg_from_browser");
+                                    Log.d("Param Message-->", messageFromBrowser);
+                                    if (messageFromBrowser==null || messageFromBrowser.length()==0) {
+                                        urlRedirect = extras.getString("url") + "?registrationToken="+token;
+                                    }
+                                    Log.d("Param URL-->", urlRedirect);
+                                    webView.loadUrl(urlRedirect);
                                 }
 
 //                              String url = "http://10.0.2.2?registratioToken="+token;
 
 
 
-                            }
-                        }, 2000);
+//                            }
+//                        }, 2000);
                     }
                 });
 
