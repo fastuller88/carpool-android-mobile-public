@@ -87,16 +87,7 @@ public class MainActivity extends AppCompatActivity {
 //        Intent intent = new Intent("com.kombicar");
 //        intent.addCategory(Intent.CATEGORY_DEFAULT);
 //        intent.addCategory(Intent.CATEGORY_BROWSABLE);
-//        Bundle bundle = new Bundle();
-//        bundle.putString("msg_from_browser", "Launched from Browser");
-//        intent.putExtras(bundle);
-//        Log.d("Param-->", intent.toUri(Intent.URI_INTENT_SCHEME));
 
-
-
-//        String urlFromWeb = i.getData().getQueryParameter("msg_from_browser");
-//        Log.d("Param--> from web",urlFromWeb);
-//        final Intent intent = getIntent();
 
         Bundle extras = i.getExtras();
         if (extras != null) {
@@ -113,9 +104,6 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
-
-
-        //super.onCreate(savedInstanceState);
         webView = (WebView)findViewById(R.id.webview);
         webView.clearCache(true);
 
@@ -214,6 +202,16 @@ public class MainActivity extends AppCompatActivity {
 
 
     }
+
+
+
+
+
+
+
+
+
+
 
     public class GeoWebChromeClient extends WebChromeClient {
         @Override
@@ -415,7 +413,6 @@ public class MainActivity extends AppCompatActivity {
         public void onReceivedError(WebView view, WebResourceRequest request,
                                     WebResourceError error) {
 
-
             if (isConnected()) {
                 final Snackbar snackBar = Snackbar.make(view, "onReceivedError : " + error.getDescription(), Snackbar.LENGTH_INDEFINITE);
                 snackBar.setAction("Recargando", new View.OnClickListener() {
@@ -424,8 +421,9 @@ public class MainActivity extends AppCompatActivity {
                         webView.loadUrl("javascript:window.location.reload( true )");
                     }
                 });
-                //snackBar.show();
+                snackBar.show();
             } else {
+
                 final Snackbar snackBar = Snackbar.make(view, "Sin conexión a internet ", Snackbar.LENGTH_INDEFINITE);
                 snackBar.setAction("Activar datos", new View.OnClickListener() {
                     @Override
@@ -435,7 +433,7 @@ public class MainActivity extends AppCompatActivity {
                         snackBar.dismiss();
                     }
                 });
-                //snackBar.show();
+                snackBar.show();
             }
 
             super.onReceivedError(view, request, error);
@@ -446,6 +444,12 @@ public class MainActivity extends AppCompatActivity {
         @Override
         public void onReceivedHttpError(WebView view,
                                         WebResourceRequest request, WebResourceResponse errorResponse) {
+
+
+
+
+
+
 
             if (isConnected()) {
                 final Snackbar snackBar = Snackbar.make(view, "HttpError : " + errorResponse.getReasonPhrase(), Snackbar.LENGTH_INDEFINITE);
