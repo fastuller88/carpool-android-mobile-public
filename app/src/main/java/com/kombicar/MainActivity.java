@@ -18,18 +18,9 @@ import android.net.http.SslError;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
-import android.os.Handler;
 import android.os.Parcelable;
 import android.provider.MediaStore;
 import android.provider.Settings;
-//import android.support.annotation.NonNull;
-import androidx.annotation.NonNull;
-//import android.support.annotation.RequiresApi;
-//import android.support.design.widget.Snackbar;
-//import android.support.v4.app.ActivityCompat;
-
-//import android.support.v7.app.AlertDialog;
-//import android.support.v7.app.AppCompatActivity;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
@@ -44,6 +35,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
@@ -52,7 +44,6 @@ import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.messaging.FirebaseMessaging;
-import com.kombicar.R;
 
 import java.io.File;
 import java.io.IOException;
@@ -71,6 +62,7 @@ public class MainActivity extends AppCompatActivity {
     private final int PAGE_STARTED = 0x1;
     private final int PAGE_REDIRECTED = 0x2;
     private String token = "initial";
+    private String urlRedirect;
 
     private static final int INPUT_FILE_REQUEST_CODE = 1;
     private static final int FILECHOOSER_RESULTCODE = 1;
@@ -91,6 +83,45 @@ public class MainActivity extends AppCompatActivity {
         //setTheme(R.style.AppTheme);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+//
+//        Intent intent = new Intent("com.kombicar");
+//        intent.addCategory(Intent.CATEGORY_DEFAULT);
+//        intent.addCategory(Intent.CATEGORY_BROWSABLE);
+//        Bundle bundle = new Bundle();
+//        bundle.putString("msg_from_browser", "Launched from Browser");
+//        intent.putExtras(bundle);
+//        Log.d("Param-->", intent.toUri(Intent.URI_INTENT_SCHEME));
+
+        Intent i = getIntent();
+
+//        String urlFromWeb = i.getData().getQueryParameter("msg_from_browser");
+//        Log.d("Param--> from web",urlFromWeb);
+
+
+//        final Intent intent = getIntent();
+        final Uri uri = i.getData();
+        if (uri != null) {
+                String urlFromWeb = uri.getQueryParameter("msg_from_browser");
+                Log.d("Param--> from web",urlFromWeb);
+        }
+
+
+
+        Bundle extras = i.getExtras();
+        if (extras != null) {
+            for (String key : extras.keySet()) {
+                Object value = extras.get(key);
+                Log.d("Param-->", "Extras received at onCreate:  Key: " + key + " Value: " + value);
+            }
+            String title = extras.getString("title");
+            String message = extras.getString("body");
+            if (message!=null && message.length()>0) {
+                getIntent().removeExtra("body");
+                Log.d("Param-->", "Deberia llamar a otra url");
+//                showNotificationInADialog(title, message);
+            }
+        }
+
 
 
         //super.onCreate(savedInstanceState);
@@ -109,23 +140,30 @@ public class MainActivity extends AppCompatActivity {
         }
 
         webView.setInitialScale(1);
+
+        //improve webview performance
         webView.getSettings().setLoadWithOverviewMode(true);
         webView.getSettings().setUseWideViewPort(true);
         webView.setScrollBarStyle(WebView.SCROLLBARS_OUTSIDE_OVERLAY);
         webView.setScrollbarFadingEnabled(false);
 
         webView.getSettings().setJavaScriptCanOpenWindowsAutomatically(true);
-        //webView.getSettings().setBuiltInZoomControls(true);
+//        webView.getSettings().setBuiltInZoomControls(true);
         webView.setWebViewClient(new GeoWebViewClient());
 
         // Below required for geolocation
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setGeolocationEnabled(true);
+
         webView.setWebChromeClient(new GeoWebChromeClient());
 
-//        webView.getSettings().setAppCacheEnabled(true); necesario
+//        webView.getSettings().setAppCacheEnabled(true);
+//        webView.settings.cacheMode = WebSettings.LOAD_NO_CACHE;
         webView.getSettings().setDatabaseEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
+
+        webView.getSettings().setUserAgentString(this.webView.getSettings().getUserAgentString() +
+                " " + getString(R.string.user_agent_suffix));
 
         webView.getSettings().setGeolocationDatabasePath(getFilesDir().getPath());
 
@@ -140,7 +178,7 @@ public class MainActivity extends AppCompatActivity {
                             return;
                         }
                         // Get new FCM registration token
-                         token = task.getResult();
+                        token = task.getResult();
                         // Log and toast
 //                        String msg = getString(R.string.msg_token_fmt, token);
                         Log.d(TAG, token);
@@ -151,13 +189,27 @@ public class MainActivity extends AppCompatActivity {
                         webView.postDelayed(new Runnable() {
                             @Override
                             public void run() {
-                                String url = "https://kombicar.com?registrationToken="+token;
-//                                String url = "http://10.0.2.2?registratioToken="+token;
-                                Log.d(TAG, url);
+                                Bundle extras = getIntent().getExtras();
+                                Boolean isExtras = extras != null;
 
-                                webView.loadUrl(url);
+                                if(!isExtras) {
+                                    String url = "https://www.kombicar.com?registrationToken="+token;
+                                    Log.d(TAG, url);
+                                    webView.loadUrl(url);
+                                }else {
+                                    extras.getString("body");
+                                    String urlRedirect = extras.getString("url") + "?registrationToken="+token;
+//                                    String urlRedirect = "https://www.kombicar.com/nobody/admin/messages/list?registratioToken="+token;
+                                  Log.d("Param URL-->", urlRedirect);
+                                  webView.loadUrl(urlRedirect);
+                                }
+
+//                              String url = "http://10.0.2.2?registratioToken="+token;
+
+
+
                             }
-                        }, 1000);
+                        }, 2000);
                     }
                 });
 
@@ -166,8 +218,6 @@ public class MainActivity extends AppCompatActivity {
 
 
     }
-
-
 
     public class GeoWebChromeClient extends WebChromeClient {
         @Override
@@ -327,14 +377,20 @@ public class MainActivity extends AppCompatActivity {
         }
 
 
+
+
         @TargetApi(Build.VERSION_CODES.N)
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
             final String url = request.getUrl().toString();
+            if(url.startsWith("tel:") || url.startsWith("whatsapp:")) {
+                Intent intent = new Intent(Intent.ACTION_VIEW);
+                intent.setData(Uri.parse(url));
+                startActivity(intent);
+                return true;
+            }
             return this.shouldOverrideUrlLoading(view, url);
         }
-
-
 
         Dialog loadingDialog = new Dialog(webView.getContext());
 
@@ -473,12 +529,12 @@ public class MainActivity extends AppCompatActivity {
                 if (perms.get(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
 
-                        ) {
+                ) {
                     // All Permissions Granted
 
                     // Permission Denied
                     //Toast.makeText(webView.getContext(), "Permisos otorgados.", Toast.LENGTH_SHORT)
-                      //      .show();
+                    //      .show();
 
                 } else {
                     // Permission Denied
@@ -491,12 +547,12 @@ public class MainActivity extends AppCompatActivity {
                 if (perms.get(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
 
-                        ) {
+                ) {
                     // All Permissions Granted
 
                     // Permission Denied
                     //Toast.makeText(webView.getContext(), "Permisos otorgados.", Toast.LENGTH_SHORT)
-                      //      .show();
+                    //      .show();
 
                 } else {
                     // Permission Denied
@@ -508,12 +564,12 @@ public class MainActivity extends AppCompatActivity {
                 if (perms.get(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
 
 
-                        ) {
+                ) {
                     // All Permissions Granted
 
                     // Permission Denied
                     //Toast.makeText(webView.getContext(), "Permisos otorgados.", Toast.LENGTH_SHORT)
-                      //      .show();
+                    //      .show();
 
                 } else {
                     // Permission Denied
@@ -525,12 +581,12 @@ public class MainActivity extends AppCompatActivity {
                 if (perms.get(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
 
 
-                        ) {
+                ) {
                     // All Permissions Granted
 
                     // Permission Denied
                     //Toast.makeText(webView.getContext(), "Permisos otorgados.", Toast.LENGTH_SHORT)
-                      //      .show();
+                    //      .show();
 
                 } else {
                     // Permission Denied
