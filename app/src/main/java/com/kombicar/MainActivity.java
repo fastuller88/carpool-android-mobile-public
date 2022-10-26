@@ -34,6 +34,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+import android.widget.ProgressBar;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
@@ -53,6 +54,8 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import android.widget.Button;
+import android.widget.RelativeLayout;
 
 public class MainActivity extends AppCompatActivity {
     private static final String TAG = MainActivity.class.getSimpleName();
@@ -63,6 +66,13 @@ public class MainActivity extends AppCompatActivity {
     private final int PAGE_REDIRECTED = 0x2;
     private String token = "initial";
     private String urlRedirect;
+    private ProgressBar spinner;
+
+    private ProgressBar internetLayout;
+    private RelativeLayout noInternetLayout;
+    private Button tryAgainButton;
+    private String globalUrl;
+
 
     private static final int INPUT_FILE_REQUEST_CODE = 1;
     private static final int FILECHOOSER_RESULTCODE = 1;
@@ -84,6 +94,31 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         Intent i = getIntent();
+        spinner = (ProgressBar)findViewById(R.id.progressBar);
+        noInternetLayout = (RelativeLayout)findViewById(R.id.noInternetLayout);
+        tryAgainButton = (Button) findViewById(R.id.try_again_button);
+
+        tryAgainButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+               if(isConnected()){
+                   Toast.makeText(MainActivity.this, "Reconectando", Toast.LENGTH_SHORT).show();
+                   noInternetLayout.setVisibility(webView.GONE);
+                   tryAgainButton.setVisibility(webView.GONE);
+                   webView.loadUrl(globalUrl);
+                   webView.setVisibility(webView.VISIBLE);
+
+               }else{
+                   Toast.makeText(MainActivity.this, "Sin conexión", Toast.LENGTH_SHORT).show();
+                   noInternetLayout.setVisibility(webView.VISIBLE);
+                   tryAgainButton.setVisibility(webView.VISIBLE);
+                   webView.setVisibility(webView.GONE);
+               }
+            }
+        });
+
+
+
 //        Intent intent = new Intent("com.kombicar");
 //        intent.addCategory(Intent.CATEGORY_DEFAULT);
 //        intent.addCategory(Intent.CATEGORY_BROWSABLE);
@@ -175,6 +210,7 @@ public class MainActivity extends AppCompatActivity {
 
                                 if(!isExtras) {
                                     String url = "https://www.kombicar.com?registrationToken="+token;
+                                    globalUrl = url;
                                     Log.d(TAG, url);
                                     webView.loadUrl(url);
                                 }else {
@@ -185,6 +221,7 @@ public class MainActivity extends AppCompatActivity {
                                         urlRedirect = extras.getString("url") + "?registrationToken="+token;
                                     }
                                     Log.d("Param URL-->", urlRedirect);
+                                    globalUrl = urlRedirect;
                                     webView.loadUrl(urlRedirect);
                                 }
 
@@ -202,12 +239,6 @@ public class MainActivity extends AppCompatActivity {
 
 
     }
-
-
-
-
-
-
 
 
 
@@ -393,18 +424,18 @@ public class MainActivity extends AppCompatActivity {
             super.onPageStarted(view, url, favicon);
             webViewPreviousState = PAGE_STARTED;
 
-            if (loadingDialog == null || !loadingDialog.isShowing())
-                loadingDialog = ProgressDialog.show(webView.getContext(), "",
-                        "Cargando, espere por favor", true, true,
-                        new DialogInterface.OnCancelListener() {
-
-                            @Override
-                            public void onCancel(DialogInterface dialog) {
-                                // do something
-                            }
-                        });
-
-            loadingDialog.setCancelable(false);
+//            if (loadingDialog == null || !loadingDialog.isShowing())
+//                loadingDialog = ProgressDialog.show(webView.getContext(), "",
+//                        "Cargando, espere por favor", true, true,
+//                        new DialogInterface.OnCancelListener() {
+//
+//                            @Override
+//                            public void onCancel(DialogInterface dialog) {
+//                                // do something
+//                            }
+//                        });
+//
+//            loadingDialog.setCancelable(false);
         }
 
 
@@ -414,26 +445,31 @@ public class MainActivity extends AppCompatActivity {
                                     WebResourceError error) {
 
             if (isConnected()) {
-                final Snackbar snackBar = Snackbar.make(view, "onReceivedError : " + error.getDescription(), Snackbar.LENGTH_INDEFINITE);
-                snackBar.setAction("Recargando", new View.OnClickListener() {
-                    @Override
-                    public void onClick(View view) {
-                        webView.loadUrl("javascript:window.location.reload( true )");
-                    }
-                });
-                snackBar.show();
+//                final Snackbar snackBar = Snackbar.make(view, "onReceivedError : " + error.getDescription(), Snackbar.LENGTH_INDEFINITE);
+//                snackBar.setAction("Recargando", new View.OnClickListener() {
+//                    @Override
+//                    public void onClick(View view) {
+//                        webView.loadUrl("javascript:window.location.reload( true )");
+//                    }
+//                });
+//                snackBar.show();
+                noInternetLayout.setVisibility(view.GONE);
+                view.setVisibility(view.VISIBLE);
             } else {
 
-                final Snackbar snackBar = Snackbar.make(view, "Sin conexión a internet ", Snackbar.LENGTH_INDEFINITE);
-                snackBar.setAction("Activar datos", new View.OnClickListener() {
-                    @Override
-                    public void onClick(View view) {
-                        startActivityForResult(new Intent(Settings.ACTION_WIRELESS_SETTINGS), 0);
-                        webView.loadUrl("javascript:window.location.reload( true )");
-                        snackBar.dismiss();
-                    }
-                });
-                snackBar.show();
+//                final Snackbar snackBar = Snackbar.make(view, "Sin conexión a internet ", Snackbar.LENGTH_INDEFINITE);
+//                snackBar.setAction("Activar datos", new View.OnClickListener() {
+//                    @Override
+//                    public void onClick(View view) {
+//                        startActivityForResult(new Intent(Settings.ACTION_WIRELESS_SETTINGS), 0);
+//                        webView.loadUrl("javascript:window.location.reload( true )");
+//                        snackBar.dismiss();
+//                    }
+//                });
+//                snackBar.show();
+
+                noInternetLayout.setVisibility(view.VISIBLE);
+                view.setVisibility(view.GONE);
             }
 
             super.onReceivedError(view, request, error);
@@ -444,34 +480,33 @@ public class MainActivity extends AppCompatActivity {
         @Override
         public void onReceivedHttpError(WebView view,
                                         WebResourceRequest request, WebResourceResponse errorResponse) {
-
-
-
-
-
-
-
             if (isConnected()) {
-                final Snackbar snackBar = Snackbar.make(view, "HttpError : " + errorResponse.getReasonPhrase(), Snackbar.LENGTH_INDEFINITE);
-
-                snackBar.setAction("Reload", new View.OnClickListener() {
-                    @Override
-                    public void onClick(View view) {
-                        webView.loadUrl("javascript:window.location.reload( true )");
-                    }
-                });
+                noInternetLayout.setVisibility(view.GONE);
+                view.setVisibility(view.VISIBLE);
+//                final Snackbar snackBar = Snackbar.make(view, "HttpError : " + errorResponse.getReasonPhrase(), Snackbar.LENGTH_INDEFINITE);
+//
+//                snackBar.setAction("Reload", new View.OnClickListener() {
+//                    @Override
+//                    public void onClick(View view) {
+//                        webView.loadUrl("javascript:window.location.reload( true )");
+//                    }
+//                });
                 //snackBar.show();
             } else {
-                final Snackbar snackBar = Snackbar.make(view, "Sin conexión a internet ", Snackbar.LENGTH_INDEFINITE);
-                snackBar.setAction("Conéctese a una red WiFi o active los datos", new View.OnClickListener() {
-                    @Override
-                    public void onClick(View view) {
-                        startActivityForResult(new Intent(Settings.ACTION_WIRELESS_SETTINGS), 0);
-                        webView.loadUrl("javascript:window.location.reload( true )");
-                        snackBar.dismiss();
-                    }
-                });
+//                final Snackbar snackBar = Snackbar.make(view, "Sin conexión a internet ", Snackbar.LENGTH_INDEFINITE);
+//                snackBar.setAction("Conéctese a una red WiFi o active los datos", new View.OnClickListener() {
+//                    @Override
+//                    public void onClick(View view) {
+//                        startActivityForResult(new Intent(Settings.ACTION_WIRELESS_SETTINGS), 0);
+//                        webView.loadUrl("javascript:window.location.reload( true )");
+//                        snackBar.dismiss();
+//                    }
+//                });
                 //snackBar.show();
+
+                noInternetLayout.setVisibility(view.VISIBLE);
+                webView.setVisibility(view.GONE);
+
             }
             super.onReceivedHttpError(view, request, errorResponse);
         }
@@ -480,33 +515,24 @@ public class MainActivity extends AppCompatActivity {
         public void onPageFinished(WebView view, String url) {
 
             if (webViewPreviousState == PAGE_STARTED) {
-
                 if (null != loadingDialog) {
+                    spinner.setVisibility(view.GONE);
+                    view.setVisibility(view.VISIBLE);
                     loadingDialog.dismiss();
                     loadingDialog = null;
+                    if(!isConnected()) {
+                        webView.setVisibility(webView.GONE);
+                    }
                 }
             }
         }
     }
 
 
-    /**
-     * Check if there is any connectivity
-     *
-     * @return is Device Connected
-     */
     public boolean isConnected() {
-
         ConnectivityManager cm = (ConnectivityManager)
                 this.getSystemService(Context.CONNECTIVITY_SERVICE);
-
-        if (null != cm) {//neceario
-//            NetworkInfo info = cm.getActiveNetworkInfo();
-//            return (info != null && info.isConnected());
-        }
-
-        return false;
-
+        return cm.getActiveNetworkInfo() != null;
     }
 
     @Override
@@ -824,6 +850,8 @@ public class MainActivity extends AppCompatActivity {
         }
         return imageFile;
     }
+
+
 
 }
 
