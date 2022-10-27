@@ -216,7 +216,9 @@ public class MainActivity extends AppCompatActivity {
                                 }else {
                                     String urlRedirect = "https://www.kombicar.com?registrationToken="+token;
                                     String messageFromBrowser = extras.getString("msg_from_browser");
-                                    Log.d("Param Message-->", messageFromBrowser);
+                                    if(messageFromBrowser != null) {
+                                        Log.d("Param Message-->", messageFromBrowser);
+                                    }
                                     if (messageFromBrowser==null || messageFromBrowser.length()==0) {
                                         urlRedirect = extras.getString("url") + "?registrationToken="+token;
                                     }
