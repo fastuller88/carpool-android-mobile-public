@@ -46,11 +46,12 @@
             android:name=".MainActivity"
             android:configChanges="fontScale|navigation|keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize"
             android:exported="true"
+            android:parentActivityName=".SplashActivity"
             android:theme="@style/AppTheme.Main">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
+<!--            <intent-filter>-->
+<!--                <action android:name="android.intent.action.MAIN" />-->
 <!--                <category android:name="android.intent.category.LAUNCHER" />-->
-            </intent-filter>
+<!--            </intent-filter>-->
 
 <!--            <intent-filter>-->
 <!--                <action android:name="REDIRECT_NOTIFICATION" />-->

@@ -24,6 +24,7 @@ import android.provider.Settings;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
+import android.webkit.CookieSyncManager;
 import android.webkit.GeolocationPermissions;
 import android.webkit.SslErrorHandler;
 import android.webkit.ValueCallback;
@@ -31,6 +32,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
@@ -173,6 +175,7 @@ public class MainActivity extends AppCompatActivity {
         webView.setWebChromeClient(new GeoWebChromeClient());
 
 //        webView.getSettings().setAppCacheEnabled(true);
+        webView.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
 //        webView.settings.cacheMode = WebSettings.LOAD_NO_CACHE;
         webView.getSettings().setDatabaseEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
@@ -182,6 +185,9 @@ public class MainActivity extends AppCompatActivity {
                 " " + getString(R.string.user_agent_suffix));
 
         webView.getSettings().setGeolocationDatabasePath(getFilesDir().getPath());
+
+
+        CookieSyncManager.createInstance(webView.getContext());
 
         FirebaseMessaging.getInstance().setAutoInitEnabled(true);
 
@@ -217,7 +223,7 @@ public class MainActivity extends AppCompatActivity {
                                     String urlRedirect = "https://www.kombicar.com?registrationToken="+token;
                                     String messageFromBrowser = extras.getString("msg_from_browser");
                                     if(messageFromBrowser != null) {
-                                        Log.d("Param Message-->", messageFromBrowser);
+                                        Log.d("Param Message-->", messageFromBrowser.toString());
                                     }
                                     if (messageFromBrowser==null || messageFromBrowser.length()==0) {
                                         urlRedirect = extras.getString("url") + "?registrationToken="+token;
