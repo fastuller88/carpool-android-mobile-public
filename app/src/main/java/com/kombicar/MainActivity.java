@@ -221,11 +221,12 @@ public class MainActivity extends AppCompatActivity {
                                     webView.loadUrl(url);
                                 }else {
                                     String urlRedirect = "https://www.kombicar.com?registrationToken="+token;
-                                    String messageFromBrowser = extras.getString("msg_from_browser");
-                                    if(messageFromBrowser != null) {
-                                        Log.d("Param Message-->", messageFromBrowser.toString());
+                                    String urlFromBrowser = extras.getString("url");
+                                    if(urlFromBrowser != null) {
+                                        urlRedirect = extras.getString("url") + "?registrationToken="+token;
+                                        Log.d("Param Message-->", urlFromBrowser.toString());
                                     }
-                                    if (messageFromBrowser==null || messageFromBrowser.length()==0) {
+                                    if (urlFromBrowser==null || urlFromBrowser.length()==0) {
                                         urlRedirect = extras.getString("url") + "?registrationToken="+token;
                                     }
                                     Log.d("Param URL-->", urlRedirect);
