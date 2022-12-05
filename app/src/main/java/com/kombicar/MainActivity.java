@@ -119,13 +119,6 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-
-
-//        Intent intent = new Intent("com.kombicar");
-//        intent.addCategory(Intent.CATEGORY_DEFAULT);
-//        intent.addCategory(Intent.CATEGORY_BROWSABLE);
-
-
         Bundle extras = i.getExtras();
         if (extras != null) {
             for (String key : extras.keySet()) {
@@ -158,8 +151,7 @@ public class MainActivity extends AppCompatActivity {
         webView.setInitialScale(1);
 
         //improve webview performance
-        webView.getSettings().setLoadWithOverviewMode(true);
-        webView.getSettings().setUseWideViewPort(true);
+
         webView.setScrollBarStyle(WebView.SCROLLBARS_OUTSIDE_OVERLAY);
         webView.setScrollbarFadingEnabled(false);
 
@@ -168,24 +160,25 @@ public class MainActivity extends AppCompatActivity {
         webView.setWebViewClient(new GeoWebViewClient());
 
         // Below required for geolocation
-        webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setGeolocationEnabled(true);
-//        webView.setLayerType(View.LAYER_TYPE_NONE, null);
 
-        webView.setWebChromeClient(new GeoWebChromeClient());
-
-//        webView.getSettings().setAppCacheEnabled(true);
-        webView.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
-//        webView.settings.cacheMode = WebSettings.LOAD_NO_CACHE;
+        webView.getSettings().setJavaScriptEnabled(true);
+        webView.getSettings().setPluginState(WebSettings.PluginState.OFF);
+//        webView.getSettings().setPluginState(WebSettings.PluginState.ON);
+        webView.getSettings().setLoadWithOverviewMode(true);
+        webView.getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE);
+        webView.getSettings().setUseWideViewPort(true);
         webView.getSettings().setDatabaseEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
-//        webView.getSettings().setPluginState(WebSettings.PluginState.ON);
-
         webView.getSettings().setUserAgentString(this.webView.getSettings().getUserAgentString() +
                 " " + getString(R.string.user_agent_suffix));
 
-        webView.getSettings().setGeolocationDatabasePath(getFilesDir().getPath());
+        webView.getSettings().setAllowFileAccess(true);
+        webView.getSettings().setAllowFileAccess(true);
+        webView.getSettings().setSupportZoom(true);
+        webView.setWebChromeClient(new GeoWebChromeClient());
 
+        webView.getSettings().setGeolocationDatabasePath(getFilesDir().getPath());
 
         CookieSyncManager.createInstance(webView.getContext());
 
@@ -289,16 +282,21 @@ public class MainActivity extends AppCompatActivity {
                 mFilePathCallback.onReceiveValue(null);
             }
             mFilePathCallback = filePath;
+
             Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+
             if (takePictureIntent.resolveActivity(getPackageManager()) != null) {
                 // Create the File where the photo should go
                 File photoFile = null;
+
                 try {
                     photoFile = createImageFile();
                     takePictureIntent.putExtra("PhotoPath", mCameraPhotoPath);
                 } catch (IOException ex) {
                     // Error occurred while creating the File
                     Log.e(TAG, "Unable to create Image File", ex);
+                    Toast.makeText(getApplicationContext(), "activity :" + ex,
+                            Toast.LENGTH_LONG).show();
                 }
                 // Continue only if the File was successfully created
                 if (photoFile != null) {
@@ -309,21 +307,25 @@ public class MainActivity extends AppCompatActivity {
                     takePictureIntent = null;
                 }
             }
+
             Intent contentSelectionIntent = new Intent(Intent.ACTION_GET_CONTENT);
             contentSelectionIntent.addCategory(Intent.CATEGORY_OPENABLE);
             contentSelectionIntent.setType("image/*");
             Intent[] intentArray;
+
             if (takePictureIntent != null) {
                 intentArray = new Intent[]{takePictureIntent};
             } else {
                 intentArray = new Intent[0];
             }
+
             Intent chooserIntent = new Intent(Intent.ACTION_CHOOSER);
             chooserIntent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
             chooserIntent.putExtra(Intent.EXTRA_INTENT, contentSelectionIntent);
             chooserIntent.putExtra(Intent.EXTRA_TITLE, "Image Chooser");
             chooserIntent.putExtra(Intent.EXTRA_INITIAL_INTENTS, intentArray);
             startActivityForResult(chooserIntent, INPUT_FILE_REQUEST_CODE);
+
             return true;
         }
 
@@ -336,23 +338,30 @@ public class MainActivity extends AppCompatActivity {
                     Environment.getExternalStoragePublicDirectory(
                             Environment.DIRECTORY_PICTURES)
                     , "AndroidExampleFolder");
+
             if (!imageStorageDir.exists()) {
                 // Create AndroidExampleFolder at sdcard
                 imageStorageDir.mkdirs();
             }
+
             // Create camera captured image file path and name
             File file = new File(
                     imageStorageDir + File.separator + "IMG_"
                             + String.valueOf(System.currentTimeMillis())
                             + ".jpg");
+
             mCapturedImageURI = Uri.fromFile(file);
+
             // Camera capture image intent
             final Intent captureIntent = new Intent(
-                    MediaStore.ACTION_IMAGE_CAPTURE);
+                    android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+
             captureIntent.putExtra(MediaStore.EXTRA_OUTPUT, mCapturedImageURI);
+
             Intent i = new Intent(Intent.ACTION_GET_CONTENT);
             i.addCategory(Intent.CATEGORY_OPENABLE);
             i.setType("image/*");
+
             // Create file chooser intent
             Intent chooserIntent = Intent.createChooser(i, "Image Chooser");
             // Set camera intent to file chooser
@@ -400,16 +409,17 @@ public class MainActivity extends AppCompatActivity {
             final AlertDialog dialog = builder.create();
             dialog.show();
         }
+
+
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, String url) {
             // When user clicks a hyperlink, load in the existing WebView
             Map<String, String> extraHeaders = new HashMap<String, String>();
             extraHeaders.put("Referer", "https://pay.payphonetodoesposible.com/api/button/Prepare");
-
             view.loadUrl(url, extraHeaders);
+
             return true;
         }
-
 
 
 
@@ -417,12 +427,15 @@ public class MainActivity extends AppCompatActivity {
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
             final String url = request.getUrl().toString();
+
             if(url.startsWith("tel:") || url.startsWith("whatsapp:")) {
                 Intent intent = new Intent(Intent.ACTION_VIEW);
                 intent.setData(Uri.parse(url));
                 startActivity(intent);
+
                 return true;
             }
+
             return this.shouldOverrideUrlLoading(view, url);
         }
 
@@ -791,49 +804,67 @@ public class MainActivity extends AppCompatActivity {
     }
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+
             if (requestCode != INPUT_FILE_REQUEST_CODE || mFilePathCallback == null) {
                 super.onActivityResult(requestCode, resultCode, data);
                 return;
             }
+
             Uri[] results = null;
+
             // Check that the response is a good one
             if (resultCode == Activity.RESULT_OK) {
+
                 if (data == null) {
                     // If there is not data, then we may have taken a photo
                     if (mCameraPhotoPath != null) {
                         results = new Uri[]{Uri.parse(mCameraPhotoPath)};
                     }
+
                 } else {
                     String dataString = data.getDataString();
+
                     if (dataString != null) {
                         results = new Uri[]{Uri.parse(dataString)};
                     }
                 }
+
             }
+
             mFilePathCallback.onReceiveValue(results);
             mFilePathCallback = null;
+
         } else if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.KITKAT) {
+
             if (requestCode != FILECHOOSER_RESULTCODE || mUploadMessage == null) {
                 super.onActivityResult(requestCode, resultCode, data);
                 return;
             }
+
             if (requestCode == FILECHOOSER_RESULTCODE) {
+
                 if (null == this.mUploadMessage) {
                     return;
                 }
+
                 Uri result = null;
+
                 try {
+
                     if (resultCode != RESULT_OK) {
                         result = null;
                     } else {
                         // retrieve from the private variable if the intent is null
                         result = data == null ? mCapturedImageURI : data.getData();
                     }
+
                 } catch (Exception e) {
                     Toast.makeText(getApplicationContext(), "activity :" + e,
                             Toast.LENGTH_LONG).show();
                 }
+
                 mUploadMessage.onReceiveValue(result);
                 mUploadMessage = null;
             }
@@ -845,19 +876,25 @@ public class MainActivity extends AppCompatActivity {
         // Create an image file name
         String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
         String imageFileName = "JPEG_" + timeStamp + "_";
-        File imageFile = null;
         File storageDir = Environment.getExternalStoragePublicDirectory(
                 Environment.DIRECTORY_PICTURES);
         try {
-            imageFile = File.createTempFile(
+            File imageFile = File.createTempFile(
                     imageFileName,  /* prefix */
                     ".jpg",         /* suffix */
                     storageDir      /* directory */
             );
+
+            return imageFile;
         }catch (IOException e){
+            Toast.makeText(getApplicationContext(), "activity :" + e,
+                    Toast.LENGTH_LONG).show();
             e.printStackTrace();
+
+            return null;
         }
-        return imageFile;
+
+
     }
 
 
