@@ -14,8 +14,8 @@ android {
         applicationId "com.kombicar"
         minSdkVersion 19
         targetSdkVersion 33
-        versionCode 11
-        versionName "1.2"
+        versionCode 13
+        versionName "1.4"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {

@@ -26,6 +26,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.webkit.CookieSyncManager;
 import android.webkit.GeolocationPermissions;
+import android.webkit.PermissionRequest;
 import android.webkit.SslErrorHandler;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -38,6 +39,9 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 import android.widget.ProgressBar;
 
+import androidx.activity.result.ActivityResultCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
@@ -73,22 +77,38 @@ public class MainActivity extends AppCompatActivity {
     private ProgressBar internetLayout;
     private RelativeLayout noInternetLayout;
     private Button tryAgainButton;
-    private String globalUrl;
-
+    private String globalUrl = "https://www.kombicar.com";
+    private String baseUrl = "https://www.kombicar.com";
 
     private static final int INPUT_FILE_REQUEST_CODE = 1;
     private static final int FILECHOOSER_RESULTCODE = 1;
     private static final int REQUEST = 112;
     private static final int REQUEST_EXTERNAL_STORAGE = 1;
+
     private static String[] PERMISSIONS_STORAGE = {
             Manifest.permission.READ_EXTERNAL_STORAGE,
-            Manifest.permission.WRITE_EXTERNAL_STORAGE
+            Manifest.permission.WRITE_EXTERNAL_STORAGE,
+            Manifest.permission.CAMERA
     };
+
+    int PERMISSION_ALL = 1;
 
     private ValueCallback<Uri> mUploadMessage;
     private Uri mCapturedImageURI = null;
     private ValueCallback<Uri[]> mFilePathCallback;
     private String mCameraPhotoPath;
+
+    public static boolean hasPermissions(Context context, String... permissions) {
+
+        if (context != null && permissions != null) {
+            for (String permission : permissions) {
+                if (ActivityCompat.checkSelfPermission(context, permission) != PackageManager.PERMISSION_GRANTED) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -100,6 +120,12 @@ public class MainActivity extends AppCompatActivity {
         noInternetLayout = (RelativeLayout)findViewById(R.id.noInternetLayout);
         tryAgainButton = (Button) findViewById(R.id.try_again_button);
 
+
+        if(!hasPermissions(MainActivity.this, PERMISSIONS_STORAGE)){
+            ActivityCompat.requestPermissions(this, PERMISSIONS_STORAGE, PERMISSION_ALL);
+        }
+
+
         tryAgainButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -107,7 +133,8 @@ public class MainActivity extends AppCompatActivity {
                    Toast.makeText(MainActivity.this, "Reconectando", Toast.LENGTH_SHORT).show();
                    noInternetLayout.setVisibility(webView.GONE);
                    tryAgainButton.setVisibility(webView.GONE);
-                   webView.loadUrl(globalUrl);
+//                   webView.loadUrl(globalUrl);
+                   loadUrl(globalUrl);
                    webView.setVisibility(webView.VISIBLE);
 
                }else{
@@ -208,23 +235,33 @@ public class MainActivity extends AppCompatActivity {
                                 Boolean isExtras = extras != null;
 
                                 if(!isExtras) {
-                                    String url = "https://www.kombicar.com?registrationToken="+token;
+                                    String url = baseUrl + "?registrationToken=" + token;
                                     globalUrl = url;
                                     Log.d(TAG, url);
-                                    webView.loadUrl(url);
+//                                    webView.loadUrl(url);
+                                    loadUrl(url);
                                 }else {
-                                    String urlRedirect = "https://www.kombicar.com?registrationToken="+token;
+                                    String urlRedirect = baseUrl + "?registrationToken=" + token;
+
                                     String urlFromBrowser = extras.getString("url");
+
                                     if(urlFromBrowser != null) {
-                                        urlRedirect = extras.getString("url") + "?registrationToken="+token;
-                                        Log.d("Param Message-->", urlFromBrowser.toString());
+                                        String extraUrl = extras.getString("url");
+                                        urlRedirect = extraUrl + "?registrationToken="+token;
+                                        Log.d("Param Message-->", urlRedirect);
                                     }
-                                    if (urlFromBrowser==null || urlFromBrowser.length()==0) {
-                                        urlRedirect = extras.getString("url") + "?registrationToken="+token;
+
+                                    if (urlFromBrowser == null || urlFromBrowser.length()==0) {
+                                        String extraUrl = extras.getString("url");
+                                        urlRedirect = extraUrl + "?registrationToken="+token;
                                     }
+
                                     Log.d("Param URL-->", urlRedirect);
+
                                     globalUrl = urlRedirect;
-                                    webView.loadUrl(urlRedirect);
+//                                    webView.loadUrl(urlRedirect);
+
+                                    loadUrl(urlRedirect);
                                 }
 
 //                              String url = "http://10.0.2.2?registratioToken="+token;
@@ -242,13 +279,36 @@ public class MainActivity extends AppCompatActivity {
 
     }
 
+    private void loadUrl(String url) {
 
+        Boolean isUrlValid = url.startsWith("https://kombicar.com") ||
+                url.startsWith("https://pay.payphonetodoesposible.com");
 
+        Log.e(TAG, "Loading url... " + url);
+
+        if(isUrlValid) {
+            webView.loadUrl(url);
+        } else{
+            String urlToLoad = baseUrl + "?registrationToken=" + token;
+            webView.loadUrl(urlToLoad);
+        }
+    }
 
 
     public class GeoWebChromeClient extends WebChromeClient {
-        @Override
 
+        @Override
+        public void onPermissionRequest(final PermissionRequest request)
+        {
+            if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP)
+            {
+                request.grant(request.getResources());
+            }
+        }
+
+
+
+        @Override
         public void onGeolocationPermissionsShowPrompt(final String origin, final GeolocationPermissions.Callback callback) {
             callback.invoke(origin, true, false);
             /*
@@ -416,9 +476,19 @@ public class MainActivity extends AppCompatActivity {
             // When user clicks a hyperlink, load in the existing WebView
             Map<String, String> extraHeaders = new HashMap<String, String>();
             extraHeaders.put("Referer", "https://pay.payphonetodoesposible.com/api/button/Prepare");
-            view.loadUrl(url, extraHeaders);
 
+            Boolean isUrlValid = url.startsWith("https://kombicar.com") ||
+                    url.startsWith("https://pay.payphonetodoesposible.com");
+
+            Log.e(TAG, "ShouldOverride... " + url);
+
+            if(isUrlValid) {
+                view.loadUrl(url, extraHeaders);
+            } else{
+                view.loadUrl(globalUrl, extraHeaders);
+            }
             return true;
+
         }
 
 
@@ -557,6 +627,7 @@ public class MainActivity extends AppCompatActivity {
         return cm.getActiveNetworkInfo() != null;
     }
 
+
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         switch (requestCode) {
@@ -567,7 +638,6 @@ public class MainActivity extends AppCompatActivity {
                 perms.put(Manifest.permission.CAMERA, PackageManager.PERMISSION_GRANTED);
                 perms.put(Manifest.permission.READ_EXTERNAL_STORAGE, PackageManager.PERMISSION_GRANTED);
                 perms.put(Manifest.permission.WRITE_EXTERNAL_STORAGE, PackageManager.PERMISSION_GRANTED);
-
 
                 // Fill with results
                 for (int i = 0; i < permissions.length; i++)
@@ -781,6 +851,9 @@ public class MainActivity extends AppCompatActivity {
         }
         return super.onKeyDown(keyCode, event);
     }
+
+
+
     /**
      * Checks if the app has permission to write to device storage
      *
@@ -802,6 +875,7 @@ public class MainActivity extends AppCompatActivity {
             );
         }
     }
+
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
 
