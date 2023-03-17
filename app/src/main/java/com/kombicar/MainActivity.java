@@ -284,7 +284,7 @@ public class MainActivity extends AppCompatActivity {
         Boolean isUrlValid = url.startsWith("https://kombicar.com") ||
                 url.startsWith("https://pay.payphonetodoesposible.com");
 
-        Log.e(TAG, "Loading url... " + url);
+        Log.i(TAG, "Loading url... " + url);
 
         if(isUrlValid) {
             webView.loadUrl(url);
@@ -480,9 +480,13 @@ public class MainActivity extends AppCompatActivity {
             Boolean isUrlValid = url.startsWith("https://kombicar.com") ||
                     url.startsWith("https://pay.payphonetodoesposible.com");
 
+            Boolean isWpp = url.startsWith("https://wa.me/")  || url.startsWith("https://api.whatsapp.com/send/");
+
+            Log.e(TAG, "isWpp" + isWpp);
+
             Log.e(TAG, "ShouldOverride... " + url);
 
-            if(isUrlValid) {
+            if(isUrlValid || isWpp) {
                 view.loadUrl(url, extraHeaders);
             } else{
                 view.loadUrl(globalUrl, extraHeaders);
