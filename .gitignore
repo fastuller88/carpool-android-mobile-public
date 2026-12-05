@@ -7,3 +7,29 @@
 /build
 /captures
 .externalNativeBuild
+
+# Local provider configuration, signing material and generated artifacts
+**/google-services.json
+**/GoogleService-Info.plist
+local.properties
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.p8
+*.mobileprovision
+*.apk
+*.aab
+*.ipa
+.gradle/
+gradle/caches/
+gradle/wrapper/dists/
+**/build/
+**/release/
+.idea/
+**/xcuserdata/
+DerivedData/
+.DS_Store
+Simulator Screen Shot*

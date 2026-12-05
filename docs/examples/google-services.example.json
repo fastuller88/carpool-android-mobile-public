@@ -1,0 +1,23 @@
+{
+  "project_info": {
+    "project_number": "000000000000",
+    "project_id": "example-project",
+    "storage_bucket": "example-project.example.invalid"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:000000000000:android:example",
+        "android_client_info": {
+          "package_name": "com.kombicar"
+        }
+      },
+      "api_key": [
+        {
+          "current_key": "EXAMPLE_FIREBASE_CLIENT_KEY_NOT_VALID"
+        }
+      ]
+    }
+  ],
+  "configuration_version": "1"
+}
