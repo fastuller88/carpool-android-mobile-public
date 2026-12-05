@@ -1,6 +1,6 @@
-# Carpool Android client
+# Carpool Android Mobile
 
-This is the Kombicar Android WebView client selected from the original `carpool-webview-andoid-v2` repository. It hosts the web product and includes Firebase Messaging integration, notification-related navigation, a splash screen, and connection handling.
+This is the Kombicar Android mobile application, implemented with WebView and selected from the latest dedicated Kombicar Android project reviewed in this portfolio. It hosts the web product and includes Firebase Messaging integration, notification-related navigation, a splash screen, and connection handling.
 
 The earlier Android repository targeted Vaya Llevando (`com.vayallevando`). It is retained separately as a private historical archive; this repository represents the Kombicar Android client.
 
